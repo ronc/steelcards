@@ -111,7 +111,20 @@ const abilityCard = (a: AbilitySheet): Card => ({
 	layout: 'ability'
 });
 
+// An item's text, without repeats. When an item has no effect of its own, Forge Steel uses
+// the item's own feature (id === item.id) as the effect, and that feature begins with the
+// item description. Forge Steel's inventory card hides that feature (inventory-card.tsx);
+// we do the same, and print the description once, as flavour.
+const itemText = (i: ItemSheet) => {
+	const description = (i.item.description ?? '').trim();
+	let effect = (i.effect || i.item.effect || '').trim();
+	if (description && effect.startsWith(description)) effect = effect.slice(description.length).trim();
+	const features = (i.features ?? []).filter(f => f.id !== i.item.id);
+	return { description, effect, features };
+};
+
 const consumableCard = (i: ItemSheet): Card => {
+	const t = itemText(i);
 	const uses = Math.max(1, i.item.count ?? 1);
 	return {
 		id: `item-${i.id}`,
@@ -122,9 +135,9 @@ const consumableCard = (i: ItemSheet): Card => {
 		layout: 'item',
 		body: `
 			<div class="a-meta"><div class="row"><span>${esc(i.item.keywords.join(', '))}</span><span class="uses">${'◇'.repeat(Math.min(uses, 12))}</span></div></div>
-			${i.item.description ? `<div class="flavor">${mdInline(i.item.description)}</div>` : ''}
-			${md(i.effect || i.item.effect)}
-			${(i.features ?? []).filter(f => f.description?.trim() !== (i.effect || i.item.effect).trim()).map(f => featureHtml(f as never)).join('')}`
+			${t.description ? `<div class="flavor">${mdInline(t.description)}</div>` : ''}
+			${md(t.effect)}
+			${t.features.map(f => featureHtml(f as never)).join('')}`
 	};
 };
 
@@ -351,20 +364,23 @@ const skillsBlocks = (s: HeroSheet): string[] => {
 	];
 };
 
-const treasureCard = (i: ItemSheet, hero: Hero): Card => ({
-	id: `item-${i.id}`,
-	size: 'large',
-	title: i.item.name,
-	kicker: i.item.type,
-	accent: 'neutral',
-	layout: 'flow',
-	blocks: [
-		`<div class="item-meta"><span>${esc(i.item.keywords.join(', '))}</span><span>${esc(i.item.type)}</span></div>`,
-		i.item.description ? `<div class="flavor">${md(i.item.description)}</div>` : '',
-		md(i.effect || i.item.effect),
-		...(i.features ?? []).map(f => f.description && !f.name ? `<div class="feature">${md(f.description)}</div>` : featureHtml(f as never, hero))
-	].filter(Boolean)
-});
+const treasureCard = (i: ItemSheet, hero: Hero): Card => {
+	const t = itemText(i);
+	return {
+		id: `item-${i.id}`,
+		size: 'large',
+		title: i.item.name,
+		kicker: i.item.type,
+		accent: 'neutral',
+		layout: 'flow',
+		blocks: [
+			`<div class="item-meta"><span>${esc(i.item.keywords.join(', '))}</span><span>${esc(i.item.type)}</span></div>`,
+			t.description ? `<div class="flavor">${md(t.description)}</div>` : '',
+			md(t.effect),
+			...t.features.map(f => f.description && !f.name ? `<div class="feature">${md(f.description)}</div>` : featureHtml(f as never, hero))
+		].filter(Boolean)
+	};
+};
 
 const projectsCard = (s: HeroSheet, hero: Hero): Card | null => {
 	if (!s.projects.length) return null;

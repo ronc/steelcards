@@ -125,6 +125,15 @@ describe('every sample hero in data/ renders', () => {
 		const cards = lib.planCards(d.sheet, d.hero, { extras: false });
 		const r = await lib.renderPdf(cards, d.hero.name, lib.fontsCss(path.join(root, 'vendor/forgesteel')));
 		expect(r.overflowing).toEqual([]);
+		// No paragraph is printed twice on the same card
+		for (const chunk of r.html.split('<div class="card ').slice(1)) {
+			const id = /data-id="([^"]+)"/.exec(chunk)?.[1];
+			const paras = [ ...chunk.matchAll(/<(p|li)>([\s\S]*?)<\/\1>/g) ]
+				.map(m => m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+				.filter(t => t.length >= 40);
+			const dupes = paras.filter((t, i) => paras.indexOf(t) !== i);
+			expect(dupes, `repeated text on card ${id}`).toEqual([]);
+		}
 		// Markdown or potency syntax that wasn't converted would show up as literal characters
 		const text = r.html.replace(/<[^>]+>/g, ' ');
 		expect(text).not.toMatch(/\*\*|`|\]\(|%0D%0A/);
