@@ -26,6 +26,10 @@ const slotSize = (size: 'large' | 'small') =>
 // Crop marks sit outside the card block: a small gap, then a short hairline.
 const MARK_GAP = 0.06;
 const MARK_LEN = 0.16;
+// Every point where cut lines meet (between cards too) also gets a small cross, so each
+// card keeps a horizontal and a vertical mark at all four corners whatever order you cut
+// in. The arms run along the cut lines, 4.5pt from each card's frame, so they never touch it.
+const CROSS_ARM = 0.1;
 
 export interface Sheet {
 	size: 'large' | 'small';
@@ -61,6 +65,14 @@ const cropMarks = (size: 'large' | 'small', x0: number, y0: number) => {
 		const y = y0 + r * h;
 		ln(x0 - MARK_GAP, y, x0 - MARK_GAP - MARK_LEN, y);
 		ln(x1 + MARK_GAP, y, x1 + MARK_GAP + MARK_LEN, y);
+	}
+	for (let c = 0; c <= cols; c++) {
+		for (let r = 0; r <= rows; r++) {
+			const x = x0 + c * w;
+			const y = y0 + r * h;
+			ln(x - CROSS_ARM, y, x + CROSS_ARM, y);
+			ln(x, y - CROSS_ARM, x, y + CROSS_ARM);
+		}
 	}
 	return `<svg class="marks" viewBox="0 0 ${PAGE.w} ${PAGE.h}" width="${PAGE.w}in" height="${PAGE.h}in">${lines.join('')}</svg>`;
 };

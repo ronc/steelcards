@@ -134,6 +134,28 @@ describe('printed layout', () => {
 		expect((card.match(/class="proj"/g) ?? []).length).toBe(2);
 	});
 
+	it('every card corner has a horizontal and a vertical cut mark, including between cards', () => {
+		for (const sheet of result.html.split('<section class="sheet">').slice(1)) {
+			const lines = [ ...sheet.matchAll(/<line x1="([-\d.e]+)" y1="([-\d.e]+)" x2="([-\d.e]+)" y2="([-\d.e]+)"\s*(?:\/>|><\/line>)/g) ]
+				.map((m: string[]) => m.slice(1, 5).map(Number));
+			expect(lines.length, 'crop mark lines parsed').toBeGreaterThan(0);
+			const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+			const between = (v: number, a: number, b: number) => v >= Math.min(a, b) - 1e-6 && v <= Math.max(a, b) + 1e-6;
+			// A mark "covers" a corner if it lies on the corner's cut line and passes through the corner
+			const horizontalAt = (x: number, y: number) => lines.some(([ xa, ya, xb, yb ]) => near(ya, y) && near(yb, y) && between(x, xa, xb));
+			const verticalAt = (x: number, y: number) => lines.some(([ xa, ya, xb, yb ]) => near(xa, x) && near(xb, x) && between(y, ya, yb));
+			const slots = [ ...sheet.matchAll(/class="slot" style="left:([\d.]+)in;top:([\d.]+)in;width:([\d.]+)in;height:([\d.]+)in"/g) ]
+				.map((m: string[]) => m.slice(1, 5).map(Number));
+			expect(slots.length).toBeGreaterThan(0);
+			for (const [ x, y, w, h ] of slots) {
+				for (const [ cx, cy ] of [ [ x, y ], [ x + w, y ], [ x, y + h ], [ x + w, y + h ] ]) {
+					expect(horizontalAt(cx, cy), `horizontal mark at (${cx}, ${cy})`).toBe(true);
+					expect(verticalAt(cx, cy), `vertical mark at (${cx}, ${cy})`).toBe(true);
+				}
+			}
+		}
+	});
+
 	it('large cards that can be split stay at a readable size', () => {
 		const large = new Set(result.cards.filter((c: { size: string, blocks?: unknown[] }) => c.size === 'large' && (c.blocks?.length ?? 0) > 1).map((c: { id: string }) => c.id));
 		for (const f of result.fits) if (large.has(f.id)) expect(f.fontPt, f.id).toBeGreaterThanOrEqual(7);

@@ -13,7 +13,7 @@ body { font-family: 'PT Sans', sans-serif; color: #1d1d1d; -webkit-print-color-a
 
 .sheet { position: relative; width: 8.5in; height: 11in; overflow: hidden; page-break-after: always; break-after: page; }
 .sheet:last-child { page-break-after: auto; break-after: auto; }
-.marks { position: absolute; left: 0; top: 0; }
+.marks { position: absolute; left: 0; top: 0; z-index: 2; }
 .marks line { stroke: #000; stroke-width: 0.006; }
 .slot { position: absolute; }
 .face { position: absolute; left: 0; top: 0; }
