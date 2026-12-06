@@ -169,6 +169,15 @@ const characteristicsRow = (s: HeroSheet) => {
 	return `<div class="chars">${ch.map(([ n, v ]) => `<div class="char"><div class="char-v">${sign(v)}</div><div class="char-l">${n}</div></div>`).join('')}</div>`;
 };
 
+// Forge Steel's sheet tracks up to 15 victories (hero-header-card.tsx)
+const VICTORY_SLOTS = 15;
+const diamond = (filled: boolean) =>
+	`<svg class="dia${filled ? ' on' : ''}" viewBox="0 0 10 10"><path d="M5 0.6 9.4 5 5 9.4 0.6 5Z"/></svg>`;
+const victories = (current: number) => `
+	<div class="victories"><span class="box-l">Victories</span>${
+		Array.from({ length: VICTORY_SLOTS }, (_x, n) => diamond(n < current)).join('')
+	}</div>`;
+
 const heroCard = (s: HeroSheet, hero: Hero): Card => {
 	const identity = [
 		`Level ${s.level ?? 1}`,
@@ -192,12 +201,12 @@ const heroCard = (s: HeroSheet, hero: Hero): Card => {
 				<div class="ident">
 					<div class="ident-1">${esc(identity)}</div>
 					<div class="ident-2">${esc(sub)}</div>
+					${victories(s.currentVictories ?? 0)}
 				</div>
 				<div class="track">
-					${writeIn('Wealth', String(s.wealth ?? ''))}
-					${writeIn('Renown', String(s.renown ?? ''))}
-					${writeIn('XP', String(s.xp ?? ''))}
-					${writeIn('Victories', '')}
+					${writeIn('Wealth', String(s.wealth ?? ''), 'pencil')}
+					${writeIn('Renown', String(s.renown ?? ''), 'pencil')}
+					${writeIn('XP', String(s.xp ?? ''), 'pencil')}
 				</div>
 			</div>
 			<div class="hero-mid">

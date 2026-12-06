@@ -6,15 +6,22 @@ import { esc } from './text';
 import { CSS } from './style';
 
 export const PAGE = { w: 8.5, h: 11 };
+// Card sizes as they are read: large cards are landscape, small cards portrait.
 export const CARD = {
-	large: { w: 6, h: 4 },
+	large: { w: 5.25, h: 4 },
 	small: { w: 2.5, h: 3.5 }
 };
-// Cards per sheet. Large: 1 across x 2 down. Small: 3 x 3.
+// Cards per sheet. Large cards are turned a quarter turn so four fit on a portrait
+// Letter page (2 x 2, 8 x 10.5"); small cards sit upright, 3 x 3 (7.5 x 10.5").
+// Every page stays portrait, so the whole PDF prints with one setting.
 const GRID = {
-	large: { cols: 1, rows: 2 },
-	small: { cols: 3, rows: 3 }
+	large: { cols: 2, rows: 2, rotated: true },
+	small: { cols: 3, rows: 3, rotated: false }
 };
+
+// The space a card takes on the sheet (swapped for rotated cards)
+const slotSize = (size: 'large' | 'small') =>
+	GRID[size].rotated ? { w: CARD[size].h, h: CARD[size].w } : CARD[size];
 
 // Crop marks sit outside the card block: a small gap, then a short hairline.
 const MARK_GAP = 0.06;
@@ -38,7 +45,7 @@ export const impose = (cards: Card[]): Sheet[] => {
 };
 
 const cropMarks = (size: 'large' | 'small', x0: number, y0: number) => {
-	const { w, h } = CARD[size];
+	const { w, h } = slotSize(size);
 	const { cols, rows } = GRID[size];
 	const x1 = x0 + cols * w;
 	const y1 = y0 + rows * h;
@@ -77,14 +84,19 @@ const cardHtml = (card: Card, heroName: string) => {
 };
 
 const sheetHtml = (sheet: Sheet, heroName: string) => {
-	const { w, h } = CARD[sheet.size];
-	const { cols, rows } = GRID[sheet.size];
+	const { w, h } = slotSize(sheet.size);
+	const { cols, rows, rotated } = GRID[sheet.size];
+	const card = CARD[sheet.size];
 	const x0 = (PAGE.w - cols * w) / 2;
 	const y0 = (PAGE.h - rows * h) / 2;
+	// A rotated card is laid out at its reading size, then turned clockwise into its slot.
+	// Layout sizes (and so the fit-to-card pass) are unaffected by the transform.
+	const turn = rotated ? `transform:translate(${w}in,0) rotate(90deg);transform-origin:0 0;` : '';
 	const cards = sheet.cards.map((c, i) => {
 		const x = x0 + (i % cols) * w;
 		const y = y0 + Math.floor(i / cols) * h;
-		return `<div class="slot" style="left:${x}in;top:${y}in;width:${w}in;height:${h}in">${cardHtml(c, heroName)}</div>`;
+		return `<div class="slot" style="left:${x}in;top:${y}in;width:${w}in;height:${h}in">` +
+			`<div class="face" style="width:${card.w}in;height:${card.h}in;${turn}">${cardHtml(c, heroName)}</div></div>`;
 	}).join('');
 	return `<section class="sheet">${cropMarks(sheet.size, x0, y0)}${cards}</section>`;
 };

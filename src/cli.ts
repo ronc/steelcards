@@ -64,7 +64,7 @@ const main = async () => {
 
 	const large = result.cards.filter(c => c.size === 'large').length;
 	const small = result.cards.filter(c => c.size === 'small').length;
-	console.log(`${out}: ${large} large + ${small} small cards on ${Math.ceil(large / 2) + Math.ceil(small / 9)} Letter sheets`);
+	console.log(`${out}: ${large} large + ${small} small cards on ${Math.ceil(large / 4) + Math.ceil(small / 9)} Letter sheets`);
 	const promoted = result.cards.filter(c => c.promoted).map(c => c.title);
 	if (promoted.length) console.log(`moved to a large card (too long for a small one): ${promoted.join(', ')}`);
 	if (result.overflowing.length) {

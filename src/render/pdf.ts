@@ -1,7 +1,7 @@
 // Lays out the cards in headless Chromium, shrinks text to fit each card, moves
 // content that still doesn't fit onto bigger or extra cards, then prints the PDF.
 import { Browser, chromium } from 'playwright';
-import { BASE_PT, MIN_PT } from './style';
+import { BASE_PT, MIN_PT, SPLIT_BELOW_PT } from './style';
 import { documentHtml, impose } from './layout';
 import { Card } from '../cards/plan';
 
@@ -83,7 +83,13 @@ export const renderPdf = async (planned: Card[], heroName: string, fonts: string
 			await page.evaluate(() => document.fonts.ready);
 			fits = await page.evaluate(fitScript, { base: BASE_PT, min: MIN_PT });
 
-			const over = new Set(fits.filter(f => f.overflow).map(f => f.id));
+			const byId = new Map(cards.map(c => [ c.id, c ]));
+			const over = new Set(fits.filter(f => {
+				if (f.overflow) return true;
+				// Too small to read comfortably, and the content can be split: continue it instead
+				const c = byId.get(f.id);
+				return c?.size === 'large' && (c.blocks?.length ?? 0) > 1 && f.fontPt < SPLIT_BELOW_PT;
+			}).map(f => f.id));
 			if (!over.size) break;
 
 			let changed = false;

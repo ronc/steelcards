@@ -104,16 +104,45 @@ describe('printed layout', () => {
 		}
 	});
 
-	it('card slots are exactly 6x4 and 2.5x3.5 inches and stay on the page', () => {
-		const slots = [ ...result.html.matchAll(/class="slot" style="left:([\d.]+)in;top:([\d.]+)in;width:([\d.]+)in;height:([\d.]+)in"/g) ]
-			.map((m: string[]) => m.slice(1).map(Number));
-		expect(slots.length).toBe(result.cards.length);
-		for (const [ x, y, w, h ] of slots) {
-			expect([ [ 6, 4 ], [ 2.5, 3.5 ] ]).toContainEqual([ w, h ]);
-			expect(x).toBeGreaterThanOrEqual(0.25);
-			expect(y).toBeGreaterThanOrEqual(0.25);
-			expect(x + w).toBeLessThanOrEqual(8.25);
-			expect(y + h).toBeLessThanOrEqual(10.75);
+	it('cards are exactly 5.25x4 and 2.5x3.5 inches, 4 large or 9 small per sheet, inside a 0.25in margin', () => {
+		const faces = [ ...result.html.matchAll(/class="slot" style="left:([\d.]+)in;top:([\d.]+)in;width:([\d.]+)in;height:([\d.]+)in"><div class="face" style="width:([\d.]+)in;height:([\d.]+)in;([^"]*)"/g) ]
+			.map((m: string[]) => ({ slot: m.slice(1, 5).map(Number), face: [ +m[5], +m[6] ], rotated: m[7].includes('rotate(90deg)') }));
+		expect(faces.length).toBe(result.cards.length);
+		for (const { slot: [ x, y, w, h ], face, rotated } of faces) {
+			expect([ [ 5.25, 4 ], [ 2.5, 3.5 ] ]).toContainEqual(face);
+			// A large card is turned a quarter turn into a 4 x 5.25 slot
+			const large = face[0] === 5.25;
+			expect(rotated).toBe(large);
+			expect([ w, h ]).toEqual(large ? [ 4, 5.25 ] : face);
+			expect(x).toBeGreaterThanOrEqual(0.25 - 1e-9);
+			expect(y).toBeGreaterThanOrEqual(0.25 - 1e-9);
+			expect(x + w).toBeLessThanOrEqual(8.25 + 1e-9);
+			expect(y + h).toBeLessThanOrEqual(10.75 + 1e-9);
+		}
+		const sheets = result.html.split('<section class="sheet">').slice(1)
+			.map((sh: string) => (sh.match(/class="slot"/g) ?? []).length);
+		const large = result.cards.filter((c: { size: string }) => c.size === 'large').length;
+		const small = result.cards.length - large;
+		expect(sheets).toHaveLength(Math.ceil(large / 4) + Math.ceil(small / 9));
+		expect(Math.max(...sheets)).toBeLessThanOrEqual(9);
+	});
+
+	it('large cards that can be split stay at a readable size', () => {
+		const large = new Set(result.cards.filter((c: { size: string, blocks?: unknown[] }) => c.size === 'large' && (c.blocks?.length ?? 0) > 1).map((c: { id: string }) => c.id));
+		for (const f of result.fits) if (large.has(f.id)) expect(f.fontPt, f.id).toBeGreaterThanOrEqual(7);
+	});
+});
+
+describe('hero card', () => {
+	it('has 15 victory diamonds with the current victories filled, and write-over values in grey', async () => {
+		const json = JSON.parse(fs.readFileSync(heroFile, 'utf8'));
+		json.state.victories = 3;
+		const d = await lib.deriveHero(JSON.stringify(json));
+		const hero = lib.planCards(d.sheet, d.hero, { extras: false }).find((c: { id: string }) => c.id === 'hero');
+		expect((hero.body.match(/class="dia[ "]/g) ?? []).length).toBe(15);
+		expect((hero.body.match(/class="dia on"/g) ?? []).length).toBe(3);
+		for (const label of [ 'Wealth', 'Renown', 'XP' ]) {
+			expect(hero.body).toMatch(new RegExp(`class="box pencil"><div class="box-v">\\d+</div><div class="box-l">${label}<`));
 		}
 	});
 });

@@ -3,4 +3,4 @@ export { deriveHero } from './forge/derive';
 export { planCards } from './cards/plan';
 export { renderPdf } from './render/pdf';
 export { fontsCss, impose, CARD, PAGE } from './render/layout';
-export { BASE_PT, MIN_PT } from './render/style';
+export { BASE_PT, MIN_PT, SPLIT_BELOW_PT } from './render/style';

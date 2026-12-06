@@ -2,6 +2,8 @@
 // relative to .fit, so the fit-to-card pass can shrink a whole card by changing one value.
 export const BASE_PT = { large: 9, small: 8 };
 export const MIN_PT = 6;
+// A large card that can be split continues onto a second card rather than drop below this
+export const SPLIT_BELOW_PT = 7;
 
 export const CSS = `
 @page { size: 8.5in 11in; margin: 0; }
@@ -14,6 +16,7 @@ body { font-family: 'PT Sans', sans-serif; color: #1d1d1d; -webkit-print-color-a
 .marks { position: absolute; left: 0; top: 0; }
 .marks line { stroke: #000; stroke-width: 0.006; }
 .slot { position: absolute; }
+.face { position: absolute; left: 0; top: 0; }
 
 /* Each card keeps a white margin inside its cut line, so a slightly-off cut never clips the frame. */
 .card {
@@ -87,6 +90,13 @@ strong { font-weight: 700; }
 .box-l { font-size: 0.68em; text-transform: uppercase; letter-spacing: 0.05em; color: #555; }
 .box.blank .box-v { min-height: 1.3em; }
 .box.wide { min-width: 48pt; }
+/* Values printed light so the current value can be written over them */
+.box.pencil .box-v { color: #b5b5b5; }
+.victories { display: flex; align-items: center; gap: 1.6pt; margin-top: 2pt; }
+.victories .box-l { margin-right: 3pt; }
+.dia { width: 8.5pt; height: 8.5pt; }
+.dia path { fill: #fff; stroke: #333; stroke-width: 0.9; }
+.dia.on path { fill: #c8c8c8; }
 
 /* Hero card */
 .layout-hero .fit-inner { display: flex; flex-direction: column; gap: 4pt; }
