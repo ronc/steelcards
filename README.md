@@ -1,11 +1,15 @@
 # steelcards
 
-Turns a [Forge Steel](https://forgesteel.net) hero export (`.ds-hero`) into a PDF of cards for a binder:
+Turns a Forge Steel hero export (`.ds-hero`) into a PDF of cards for a binder. Originally written for an A5 binder but will work with any pocket sheets that hold 6×4" and 2.5×3.5" cards.
+
+Many thanks to Andy Aiken for his original project at  https://github.com/andyaiken/forgesteel
+
+Go checkout his site at https://forgesteel.net
 
 - **Large cards, 6×4" landscape**: hero stats and trackers, combat & resources, class features, ancestry & perks, background, skills & languages, leveled treasures, projects, and a "Your Turn" reference.
 - **Small cards, 2.5×3.5" portrait**: one per ability (colour-coded by action type, with tier damage already worked out), consumable and title.
 
-Cards are laid out on **US Letter** sheets with crop marks: 2 large or 9 small cards per sheet.
+Cards are laid out on **US Letter** sheets with crop marks: 4 large or 9 small cards per sheet.
 
 ## Usage
 
