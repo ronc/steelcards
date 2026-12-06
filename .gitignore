@@ -1,0 +1,7 @@
+node_modules/
+dist/
+out/
+.DS_Store
+
+# The Draw Steel rulebook is MCDM's copyrighted book: keep it local only
+data/Draw_Steel_*.pdf

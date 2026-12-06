@@ -1,0 +1,30 @@
+{
+  "name": "steelcards",
+  "version": "0.1.0",
+  "description": "Turn a Forge Steel (Draw Steel) hero export into printable binder cards",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:derive": "node scripts/build-derive.mjs",
+    "derive": "npm run build:derive && node dist/cli.js derive",
+    "cards": "npm run build:derive && node dist/cli.js",
+    "test": "npm run build:derive && vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "marked": "^18.4.0",
+    "playwright": "^1.65.2"
+  },
+  "repository": "github:ronc/steelcards"
+}
