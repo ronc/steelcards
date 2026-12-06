@@ -147,8 +147,13 @@ strong { font-weight: 700; }
 .acts li::before { content: '— '; color: #999; }
 .conds td, .conds th { padding: 0.12em 0.4em; }
 
-/* Skills */
-.skill-list { display: flex; flex-wrap: wrap; gap: 0.15em 0.8em; }
+/* Skills: every skill, three columns */
+.layout-skills .fit-inner { column-count: 3; }
+.skill-list { list-style: none; padding: 0; margin: 0 0 0.2em; }
+.skill-list li { margin: 0; color: #555; }
+.skill-list li.known { color: #000; font-weight: 700; }
+.layout-skills .blk { break-inside: auto; }
+.layout-skills h3 { break-after: avoid-column; }
 
 /* Projects */
 .projects .p-name { font-weight: 700; }

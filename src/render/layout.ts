@@ -67,7 +67,7 @@ const cropMarks = (size: 'large' | 'small', x0: number, y0: number) => {
 
 const cardHtml = (card: Card, heroName: string) => {
 	const body = card.blocks ? card.blocks.join('\n') : (card.body ?? '');
-	const classes = [ 'card', card.size, `accent-${card.accent}`, card.layout ? `layout-${card.layout}` : '', card.promoted ? 'promoted' : '' ].filter(Boolean).join(' ');
+	const classes = [ 'card', card.size, `accent-${card.accent}`, ...(card.layout ?? '').split(' ').filter(Boolean).map(l => `layout-${l}`), card.promoted ? 'promoted' : '' ].filter(Boolean).join(' ');
 	return `
 	<div class="${classes}" data-id="${esc(card.id)}">
 		<header class="card-h">

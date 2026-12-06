@@ -33,7 +33,7 @@ export interface Card {
 	blocks?: string[];
 	// Fixed-layout cards: the whole body.
 	body?: string;
-	// Extra CSS class for the body layout
+	// Body layouts, space-separated (each becomes a layout-<name> class)
 	layout?: string;
 	// "1/2", "2/2" when a card's blocks were split
 	part?: string;
@@ -358,18 +358,18 @@ const backgroundBlocks = (s: HeroSheet, hero: Hero): string[] => {
 	return blocks;
 };
 
+// Every skill, grouped by list, as on the Forge Steel sheet: known skills ◆, the rest ◇.
 const skillsBlocks = (s: HeroSheet): string[] => {
 	const have = new Set(s.skills ?? []);
-	const groups = [ ...(s.allSkills?.entries() ?? []) ]
-		.map(([ list, skills ]) => [ list, skills.filter(k => have.has(k)) ] as const)
-		.filter(([ , skills ]) => skills.length);
+	const mark = (k: string) => `<li class="${have.has(k) ? 'known' : ''}">${have.has(k) ? '◆' : '◇'} ${esc(k)}</li>`;
+	const groups = [ ...(s.allSkills?.entries() ?? []) ].filter(([ , skills ]) => skills.length);
 	const listed = new Set(groups.flatMap(([ , k ]) => k));
 	const other = [ ...have ].filter(k => !listed.has(k));
 	return [
 		`<div class="note">Have 1+ skills that apply to a test? <strong>+2 bonus</strong>.</div>`,
-		...groups.map(([ list, skills ]) => section(list, `<div class="skill-list">${skills.map(k => `<span>◆ ${esc(k)}</span>`).join('')}</div>`)),
-		other.length ? section('Other', `<div class="skill-list">${other.map(k => `<span>◆ ${esc(k)}</span>`).join('')}</div>`) : '',
-		section('Languages', `<div class="skill-list">${(s.languages ?? []).map(l => `<span>${esc(l)}</span>`).join('')}</div>`)
+		...groups.map(([ list, skills ]) => section(list, `<ul class="skill-list">${skills.map(mark).join('')}</ul>`)),
+		other.length ? section('Other', `<ul class="skill-list">${other.map(mark).join('')}</ul>`) : '',
+		section('Languages', `<div class="langs">${esc((s.languages ?? []).join(', '))}</div>`)
 	];
 };
 
@@ -450,7 +450,7 @@ export const planCards = (s: HeroSheet, hero: Hero, opts: PlanOptions): Card[] =
 		flowCard('class-features', `Class Features: ${s.className ?? ''}`, classFeatureBlocks(s, hero)),
 		flowCard('ancestry', `Ancestry & Perks: ${s.ancestryName ?? ''}`, (s.ancestryTraitsPerksCombined ?? []).map(f => featureHtml(f as never, hero))),
 		flowCard('background', 'Background', backgroundBlocks(s, hero)),
-		flowCard('skills', 'Skills & Languages', skillsBlocks(s))
+		{ ...flowCard('skills', 'Skills & Languages', skillsBlocks(s))!, layout: 'flow skills' }
 	];
 
 	const items = s.inventory ?? [];

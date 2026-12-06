@@ -133,6 +133,18 @@ describe('printed layout', () => {
 	});
 });
 
+describe('skills card', () => {
+	it('lists every skill, with exactly the known ones filled', () => {
+		const card = lib.planCards(derived.sheet, derived.hero, { extras: false }).find((c: { id: string }) => c.id === 'skills');
+		const html = card.blocks.join('');
+		const all = [ ...derived.sheet.allSkills.values() ].flat() as string[];
+		expect(all.length).toBeGreaterThan(50);
+		for (const k of all) expect(html).toContain(`${derived.sheet.skills.includes(k) ? '◆' : '◇'} ${k}<`);
+		const known = [ ...html.matchAll(/<li class="known">◆ ([^<]+)</g) ].map(m => m[1]).sort();
+		expect(known).toEqual([ 'Alertness', 'Blacksmithing', 'Climb', 'Empathize', 'Intimidate', 'Jewelry', 'Monsters', 'Strategy', 'Track' ]);
+	});
+});
+
 describe('hero card', () => {
 	it('has 15 victory diamonds with the current victories filled, and write-over values in grey', async () => {
 		const json = JSON.parse(fs.readFileSync(heroFile, 'utf8'));
