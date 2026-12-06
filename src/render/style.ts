@@ -144,6 +144,7 @@ strong { font-weight: 700; }
 /* Your Turn card */
 .acts { display: flex; gap: 10pt; }
 .acts ul { list-style: none; padding-left: 0; }
+.acts h4 { white-space: nowrap; }
 .acts li::before { content: '— '; color: #999; }
 .conds td, .conds th { padding: 0.12em 0.4em; }
 
@@ -155,12 +156,21 @@ strong { font-weight: 700; }
 .layout-skills .blk { break-inside: auto; }
 .layout-skills h3 { break-after: avoid-column; }
 
-/* Projects */
-.projects .p-name { font-weight: 700; }
-.projects .p-sub { font-size: 0.88em; color: #444; }
-.projects .prog .cur { font-family: 'Roboto Slab', serif; font-weight: 600; }
+/* Projects: one full-width entry per project, then blank entries */
+.proj-head { display: flex; justify-content: space-between; font-size: 0.9em; color: #444; border-bottom: 0.6pt solid #888; padding-bottom: 0.15em; }
+.proj { border-bottom: 0.5pt solid #bbb; padding: 0.3em 0 0.25em; }
+.proj-1 { display: flex; align-items: baseline; gap: 1em; }
+.p-name { flex: 1; font-weight: 700; display: flex; }
+.p-roll { white-space: nowrap; }
+.p-pts { white-space: nowrap; min-width: 6.5em; text-align: right; }
+.p-pts .cur { font-family: 'Roboto Slab', serif; font-weight: 600; }
+.proj-2 { display: flex; gap: 1.5em; font-size: 0.9em; color: #333; margin-top: 0.1em; }
+.proj-2 > span { flex: 1; display: flex; align-items: baseline; gap: 0.3em; white-space: nowrap; }
+.proj-2 > span:not(:has(.wl)) { white-space: normal; display: inline; }
+/* Write-in line */
+.wl { display: inline-block; flex: 1; min-width: 3em; border-bottom: 0.5pt solid #999; height: 0.9em; }
+.wl.s { flex: none; width: 2.5em; min-width: 0; }
 .blank-cell { min-width: 6em; }
-.projects .blank-cell { border-bottom: 0.6pt solid #888; }
 
 /* Ability and item cards */
 .a-meta { border-bottom: 0.5pt solid #ccc; padding-bottom: 0.2em; margin-bottom: 0.3em; }

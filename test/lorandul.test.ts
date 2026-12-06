@@ -127,6 +127,13 @@ describe('printed layout', () => {
 		expect(Math.max(...sheets)).toBeLessThanOrEqual(9);
 	});
 
+	it('projects card: real entries at full size, blank entries fill the rest', () => {
+		expect(result.fits.find((f: { id: string }) => f.id === 'projects').fontPt).toBe(lib.BASE_PT.large);
+		const card = result.html.split('<div class="card ').find((c: string) => c.includes('data-id="projects"'));
+		expect((card.match(/class="proj filler"/g) ?? []).length).toBeGreaterThan(0);
+		expect((card.match(/class="proj"/g) ?? []).length).toBe(2);
+	});
+
 	it('large cards that can be split stay at a readable size', () => {
 		const large = new Set(result.cards.filter((c: { size: string, blocks?: unknown[] }) => c.size === 'large' && (c.blocks?.length ?? 0) > 1).map((c: { id: string }) => c.id));
 		for (const f of result.fits) if (large.has(f.id)) expect(f.fontPt, f.id).toBeGreaterThanOrEqual(7);

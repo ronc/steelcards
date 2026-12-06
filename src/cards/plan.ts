@@ -391,26 +391,46 @@ const treasureCard = (i: ItemSheet, hero: Hero): Card => {
 	};
 };
 
+// Spare entries to write new projects into. The fit pass removes them from the end until
+// the card fits, so they fill exactly the space the real projects leave.
+const SPARE_PROJECTS = 15;
+
 const projectsCard = (s: HeroSheet, hero: Hero): Card | null => {
-	if (!s.projects.length) return null;
-	const rows = s.projects.map(p => `
-		<tr>
-			<td><div class="p-name">${esc(p.name)}</div>
-				<div class="p-sub">${p.prerequisites ? `${p.havePrerequisites ? '◆' : '◇'} ${esc(p.prerequisites)}` : ''}${p.source ? ` &nbsp; ${p.haveSource ? '◆' : '◇'} ${esc(p.source)}` : ''}</div></td>
-			<td class="num">${esc(p.characteristic)}</td>
-			<td class="num prog"><span class="cur">${p.pointsCurrent ?? 0}</span> / ${p.pointsGoal}</td>
-			<td class="blank-cell"></td>
-		</tr>`).join('');
+	const have = (ok: boolean) => (ok ? '◆' : '◇');
+	const entry = (p: HeroSheet['projects'][number]) => `
+		<div class="proj">
+			<div class="proj-1">
+				<span class="p-name">${esc(p.name)}</span>
+				<span class="p-roll">Roll: <strong>${esc(p.characteristic)}</strong></span>
+				<span class="p-pts"><span class="cur">${p.pointsCurrent ?? 0}</span> / ${p.pointsGoal}</span>
+			</div>
+			<div class="proj-2">
+				${p.prerequisites ? `<span>${have(p.havePrerequisites)} <em>Prerequisite:</em> ${esc(p.prerequisites)}</span>` : ''}
+				${p.source ? `<span>${have(p.haveSource)} <em>Source:</em> ${esc(p.source)}</span>` : ''}
+			</div>
+		</div>`;
+	const blank = `
+		<div class="proj filler">
+			<div class="proj-1">
+				<span class="p-name"><span class="wl"></span></span>
+				<span class="p-roll">Roll: <span class="wl s"></span></span>
+				<span class="p-pts"><span class="wl s"></span> / <span class="wl s"></span></span>
+			</div>
+			<div class="proj-2">
+				<span>◇ <em>Prerequisite:</em> <span class="wl"></span></span>
+				<span>◇ <em>Source:</em> <span class="wl"></span></span>
+			</div>
+		</div>`;
 	return {
 		id: 'projects',
 		size: 'large',
 		title: 'Projects',
 		accent: 'neutral',
-		layout: 'flow',
-		blocks: [
-			`<div class="res-head"><span>Project points: <strong>${s.projectPoints ?? hero.state.projectPoints ?? 0}</strong></span></div>`,
-			`<table class="projects"><tr><th>Project</th><th>Roll</th><th>Points</th><th>Update</th></tr>${rows}</table>`
-		]
+		layout: 'projects',
+		body: `
+			<div class="proj-head"><span>Project points: <strong>${s.projectPoints ?? hero.state.projectPoints ?? 0}</strong></span><span>Points: progress / goal</span></div>
+			${s.projects.map(entry).join('')}
+			${blank.repeat(SPARE_PROJECTS)}`
 	};
 };
 

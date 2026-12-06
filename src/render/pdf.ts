@@ -29,6 +29,9 @@ const fitScript = ({ base, min }: { base: { large: number, small: number }, min:
 		const inner = card.querySelector<HTMLElement>('.fit-inner')!;
 		let pt = card.classList.contains('large') ? base.large : base.small;
 		fit.style.fontSize = `${pt}pt`;
+		// Spare write-in space goes first: drop filler from the end before shrinking any text
+		const fillers = [ ...card.querySelectorAll<HTMLElement>('.filler') ];
+		while (overflows(fit, inner) && fillers.length) fillers.pop()!.remove();
 		while (overflows(fit, inner) && pt > min) {
 			pt = Math.max(min, Math.round((pt - 0.25) * 100) / 100);
 			fit.style.fontSize = `${pt}pt`;
